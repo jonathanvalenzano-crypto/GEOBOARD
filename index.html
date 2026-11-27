@@ -370,40 +370,63 @@
 
     <!-- ============ DÉMARRER ============ -->
     <section id="nouveautes">
-      <h2>Nouveautés</h2>
+      <h2>Nouveautés — version 1.2</h2>
       <p class="intro">
-        Ce que la version actuelle change pour la classe, sur iPad, Mac et Windows.
+        Ce que la version 1.2 change pour la classe, sur iPad, Mac et Windows.
       </p>
       <div class="grid">
-        <div class="card" data-k="nouveautes barre texte formule couleur fond mot police zoom trackpad">
-          <h3>Écriture</h3>
+        <div class="card" data-k="nouveautes corrige reveler masquer reponses cachees zone rectangle">
+          <h3>Corrigé</h3>
           <ul>
-            <li>La barre de texte et de formule est sous la barre du haut. Elle ne cache ni les onglets, ni le champ Lien.</li>
-            <li>Le texte et les formules restent en place quand on déplace ou zoome la page, et s’écrivent là où l’on a cliqué.</li>
-            <li>Un clic propose Déplacer, Dupliquer, Couleur et Supprimer. Un double clic ouvre la modification.</li>
-            <li>On peut changer la couleur d’un seul mot. La dernière couleur est mémorisée, avec une couleur par défaut.</li>
-            <li><b>Couleur fond</b> ouvre toutes les couleurs du texte, les pastels, et une couleur libre.</li>
-            <li>Les polices de l’ordinateur s’ajoutent à Sans, Serif, Mono et Titre. La taille des icônes de la barre se règle : Normale, Grande ou Très grande.</li>
+            <li><b>Mode Corrigé</b> : les réponses écrites restent masquées jusqu’à la révélation.</li>
+            <li><b>Révéler</b> : un rectangle sur la page découvre uniquement la zone choisie.</li>
+            <li><b>Masquer</b> : un tap remet tout le corrigé hors de vue pour la classe.</li>
           </ul>
+          <figure class="shot tall">
+            <a href="img/correction.png" target="_blank" rel="noopener">
+              <img src="img/correction.png" alt="Groupe Corrigé dans la barre du haut : mode, révéler et masquer" />
+            </a>
+          </figure>
         </div>
-        <div class="card" data-k="nouveautes largeur hauteur zoom trackpad pincement page blanche equerre compas menus francais">
-          <h3>Page et outils</h3>
+        <div class="card" data-k="nouveautes outils horloge timer chrono des calculatrice geogebra encre magique rideau presenter">
+          <h3>Outils de classe</h3>
           <ul>
-            <li><b>Largeur</b>, <b>Hauteur</b> et le zoom sont à côté d’Enregistrer.</li>
-            <li>Sur le trackpad du Mac, deux doigts font défiler la page et le pincement zoome.</li>
-            <li>Une page blanche s’ajoute après la page en cours. Sur un PDF, elle se place après le document.</li>
-            <li>L’équerre apparaît au centre de la zone affichée.</li>
-            <li>Le rayon du compas est écrit sur l’instrument. Une croix sur la charnière le range, comme sur l’équerre.</li>
-            <li>Les menus du Mac sont en français.</li>
+            <li>Menu <b>Outils</b> : horloge, timer et chrono utilisables en même temps.</li>
+            <li>Calculatrice, dés, rideau, présentation et encre magique.</li>
+            <li>Insertion d’une activité <b>GeoGebra</b> (iframe ou lien) directement sur la planche.</li>
           </ul>
+          <figure class="shot tall">
+            <a href="img/tools-menu.png" target="_blank" rel="noopener">
+              <img src="img/tools-menu.png" alt="Menu Outils : projection, horloge, timer, chrono, calculatrice, dés et GeoGebra" />
+            </a>
+          </figure>
         </div>
-        <div class="card" data-k="nouveautes pdf export texte formule espaces crayon remplacer fichier">
-          <h3>Export PDF</h3>
+        <div class="card" data-k="nouveautes barre insertion pdf image centrer enregistrer equerre compas devant images formes fleche croix check glisser deposer coller texte">
+          <h3>Barre et instruments</h3>
           <ul>
-            <li>Le texte, les espaces et les formules correspondent à l’écran.</li>
-            <li>Le trait de crayon est lisse, comme sur la page.</li>
-            <li>Si un PDF porte déjà le même nom, le nouveau fichier le remplace.</li>
+            <li>Barre du haut recentrée ; <b>PDF</b> et <b>Image</b> regroupés sous <b>Insertion</b>.</li>
+            <li>Bouton <b>Enregistrer</b> plus court, mieux adapté à l’iPad 11".</li>
+            <li>Équerre et compas restent <b>toujours devant</b> les images.</li>
+            <li>Nouvelles formes : flèche, croix et Validé, redimensionnables et colorées.</li>
+            <li><b>Glisser-déposer</b> une image sur la planche, et <b>coller</b> du texte ou une image depuis le presse-papiers.</li>
           </ul>
+          <figure class="shot tall">
+            <a href="img/insert-menu.png" target="_blank" rel="noopener">
+              <img src="img/insert-menu.png" alt="Menu Insertion : PDF et Image" />
+            </a>
+          </figure>
+        </div>
+        <div class="card wide" data-k="nouveautes barre superieure topbar centrer zoom enregistrer">
+          <h3>Barre du haut</h3>
+          <p>
+            Zoom et ajustements au centre ; Corrigé, Outils, Enregistrer, Insertion et Fichier
+            regroupés à droite. Plus compacte sur iPad.
+          </p>
+          <figure class="shot">
+            <a href="img/topbar.png" target="_blank" rel="noopener">
+              <img src="img/topbar.png" alt="Barre supérieure de GEOBOARD : titre, zoom centré, Corrigé, Outils, Enregistrer, Insertion et Fichier" />
+            </a>
+          </figure>
         </div>
       </div>
     </section>
@@ -478,7 +501,7 @@
             <a href="img/toolbar.png" target="_blank" rel="noopener">
               <img src="img/toolbar.png" alt="La barre d'outils flottante de GEOBOARD, de la sélection aux crayons jusqu'à annuler et rétablir" />
             </a>
-            <figcaption>Sélection, horloge, calculatrice, lasso, les quatre crayons, surligneur, gomme, formes, texte, maths, compas, équerre, annuler et rétablir.</figcaption>
+            <figcaption>Sélection, lasso, les quatre crayons, surligneur, gomme, formes, texte, maths, compas, équerre, annuler et rétablir. Horloge et calculatrice sont dans le menu Outils de la barre du haut.</figcaption>
           </figure>
         </div>
         <div class="card" data-k="crayon stylo couleur epaisseur tres fin moyen epais palette encre 24 couleurs">
@@ -672,13 +695,13 @@
     <section id="formes">
       <h2>Formes géométriques</h2>
       <p class="intro">
-        Six figures vectorielles, donc nettes à tous les zooms et exportées telles quelles
+        Neuf figures vectorielles, donc nettes à tous les zooms et exportées telles quelles
         dans le PDF.
       </p>
       <div class="grid">
-        <div class="card" data-k="segment rectangle carre cercle ellipse triangle figure vectorielle">
-          <h3><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><circle cx="17.5" cy="7" r="4"/><path d="M7 21l-4-7h8z"/></svg></span>Les six figures</h3>
-          <p>Segment, rectangle, carré, cercle, ellipse, triangle. On les trace en glissant.</p>
+        <div class="card" data-k="segment fleche rectangle carre cercle ellipse triangle croix coche check figure vectorielle">
+          <h3><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><circle cx="17.5" cy="7" r="4"/><path d="M7 21l-4-7h8z"/></svg></span>Les neuf figures</h3>
+          <p>Segment, flèche, rectangle, carré, cercle, ellipse, triangle, croix et Validé. On les trace en glissant.</p>
           <ul>
             <li>Couleur du trait au choix parmi les 24 encres</li>
             <li>Trait plein ou pointillés</li>
@@ -692,7 +715,7 @@
           </figure>
           <figure class="shot tall">
             <a href="img/shape-panel.png" target="_blank" rel="noopener">
-              <img src="img/shape-panel.png" alt="Panneau des formes : six figures, couleur du trait, style et remplissage" />
+              <img src="img/shape-panel.png" alt="Panneau des formes : neuf figures, couleur du trait, style et remplissage" />
             </a>
           </figure>
           <div class="tags"><span class="tag k">Maj</span><span class="tag">segment horizontal, vertical ou à 45°</span></div>
@@ -725,11 +748,11 @@
           <h3><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg></span>Texte enrichi</h3>
           <p>
             Un clic avec l'outil Texte pose le bloc à l'endroit exact. La barre de mise en
-            forme s'ouvre <b>sous la barre du haut</b> : elle ne passe jamais devant un onglet
-            ni devant le champ Lien. Le texte reste collé à la page quand on la déplace ou qu'on zoome.
+            forme s'ouvre <b>sous la barre du haut</b> : elle ne passe jamais devant un onglet.
+            Le texte reste collé à la page quand on la déplace ou qu'on zoome.
           </p>
           <ul>
-            <li><b>Un clic</b> propose Déplacer, Dupliquer, Couleur et Supprimer. <b>Un double clic</b> modifie le texte</li>
+            <li><b>Un clic</b> propose Déplacer (glisser), Corrigé, Verrouiller, Dupliquer, Lien, Couleur et Supprimer. <b>Un double clic</b> modifie le texte</li>
             <li>La couleur peut viser <b>un seul mot</b>. La dernière couleur est reprise, et une couleur par défaut se définit dans la barre</li>
             <li>Familles GEOBOARD : Sans, Serif, Mono, Titre, plus les <b>polices de l'ordinateur</b></li>
             <li>Dans les réglages, le professeur choisit la <b>taille des icônes</b> de cette barre : Normale, Grande ou Très grande</li>
@@ -737,14 +760,14 @@
             <li>Alignement, listes à puces ou numérotées</li>
             <li><b>Couleur fond</b> : Aucun, toute la palette, ou une couleur libre</li>
             <li>Largeur de bloc réglable et calques Avancer / Reculer</li>
-            <li>Le <b>lien</b> reste sur sa propre ligne. Il est exporté comme lien cliquable dans le PDF</li>
+            <li>Le <b>lien</b> (URL, page ou son) reste sur sa propre ligne. Il est exporté comme lien cliquable dans le PDF</li>
             <li>Un bloc laissé vide disparaît quand on change d'outil</li>
           </ul>
           <figure class="shot">
             <a href="img/text-bar.png" target="_blank" rel="noopener">
-              <img src="img/text-bar.png" alt="La barre de texte sous la barre du haut : Texte, mise en forme, couleur, couleur de fond et le champ Lien sur sa propre ligne" />
+              <img src="img/text-bar.png" alt="La barre de texte sous la barre du haut : Texte ou Formule, mise en forme, transparence et lien URL / page / son" />
             </a>
-            <figcaption>La barre de texte, avec le champ Lien qui reste sur sa ligne.</figcaption>
+            <figcaption>Barre de texte : mise en forme, transparence, et lien (URL, page ou son).</figcaption>
           </figure>
         </div>
         <div class="card" data-k="formule latex katex fraction racine puissance angle vecteur limite somme integrale matrice systeme">
@@ -781,7 +804,7 @@
     <section id="calculatrice">
       <h2>Calculatrice scientifique</h2>
       <p class="intro">
-        Une calculatrice à <i>affichage naturel</i> : les fractions sont empilées et les racines
+        Accessible depuis <b>Outils → Calculatrice</b>. Affichage naturel : les fractions sont empilées et les racines
         couvrent bien leur contenu, comme sur les modèles de collège et de lycée.
       </p>
       <div class="grid">
@@ -816,15 +839,16 @@
     <section id="horloge">
       <h2>Horloge, chronomètre et décompte</h2>
       <p class="intro">
-        Un widget flottant pour gérer le temps de classe, déplaçable et redimensionnable,
-        à afficher au vidéoprojecteur pendant une activité.
+        Trois widgets distincts dans le menu <b>Outils</b>, utilisables en même temps :
+        horloge, timer (décompte) et chrono. Chacun se déplace et se redimensionne.
       </p>
       <div class="grid">
-        <div class="card wide" data-k="widget horloge flottant apercu">
-          <h3><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Le widget</h3>
+        <div class="card wide" data-k="widget horloge flottant apercu outils menu">
+          <h3><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>L’horloge</h3>
+          <p>Ouverte depuis <b>Outils → Horloge</b>. Bascule analogique / digitale dans l’en-tête du widget.</p>
           <figure class="shot tall">
             <a href="img/clock.png" target="_blank" rel="noopener">
-              <img src="img/clock.png" alt="Le widget horloge : cadran avec les chiffres de 1 à 12, aiguilles, et les onglets Horloge, Digital, Chrono et Minuteur" />
+              <img src="img/clock.png" alt="Le widget horloge : cadran analogique avec les chiffres de 1 à 12 et aiguilles" />
             </a>
           </figure>
         </div>
@@ -836,17 +860,20 @@
           <h3><span class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M7 10v4M11 12h2M17 10v4"/></svg></span>Horloge numérique</h3>
           <p>L'heure en grands chiffres, lisible de loin.</p>
         </div>
-        <div class="card" data-k="chronometre stopwatch depart pause raz remise a zero">
-          <h3><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></span>Chronomètre</h3>
-          <p>Départ, pause et remise à zéro : pour mesurer une activité ou un exercice.</p>
+        <div class="card" data-k="chronometre stopwatch depart pause raz remise a zero outils chrono">
+          <h3><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></span>Chrono</h3>
+          <p>Menu <b>Outils → Chrono</b> : départ, pause et remise à zéro pour mesurer une activité.</p>
         </div>
-        <div class="card" data-k="decompte minuteur timer temps ecoule minutes secondes rouge">
-          <h3><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2a9 9 0 109 9M12 7v5l4 2M15 2h6v6"/></svg></span>Décompte</h3>
+        <div class="card" data-k="decompte minuteur timer temps ecoule minutes secondes rouge outils">
+          <h3><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 2a9 9 0 109 9M12 7v5l4 2M15 2h6v6"/></svg></span>Timer</h3>
           <p>
-            Réglable en minutes et secondes. À la fin, le cadre passe en rouge et affiche
-            <b>« Temps écoulé ! »</b> — impossible de le manquer.
+            Menu <b>Outils → Timer</b> : réglable en minutes et secondes. À la fin, le cadre passe en rouge et affiche
+            <b>« Temps écoulé ! »</b>.
           </p>
         </div>
+      </div>
+      <div class="note">
+        La calculatrice s’ouvre uniquement depuis <b>Outils → Calculatrice</b> (elle n’est plus dans la barre d’outils).
       </div>
     </section>
 
@@ -858,16 +885,16 @@
         comme un objet physique.
       </p>
       <div class="grid">
-        <div class="card" data-k="inserer image photo coller presse papiers deplacer redimensionner pivoter transparence">
+        <div class="card" data-k="inserer image photo coller presse papiers glisser deposer drag drop insertion deplacer redimensionner pivoter transparence">
           <h3><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></span>Placer et manipuler</h3>
           <p>
-            Par le menu Fichier → « Insérer une image… », ou par un simple
-            <b>collage système</b> (ce que vous venez de copier ailleurs).
+            Par le menu <b>Insertion → Image…</b>, par un <b>glisser-déposer</b> de fichier sur la planche,
+            ou par un <b>collage système</b> (image copiée ailleurs).
           </p>
           <ul>
             <li>Déplacer en glissant, redimensionner par la poignée du coin</li>
             <li><b>Pivoter</b> par la poignée haute</li>
-            <li>Réglage de transparence, duplication, suppression</li>
+            <li>Réglage de transparence, duplication, suppression, verrouillage et lien</li>
           </ul>
         </div>
         <div class="card" data-k="rogner crop recadrer zone garder poignees bords annuler rognage">
@@ -904,12 +931,16 @@
             ouvre le même menu flottant : compteur, six couleurs, suppression.
           </p>
         </div>
-        <div class="card" data-k="copier couper coller presse papiers ctrl c x v dupliquer ctrl d position souris">
+        <div class="card" data-k="copier couper coller presse papiers ctrl c x v dupliquer ctrl d position souris texte word systeme">
           <h3><span class="ico"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg></span>Presse-papiers</h3>
           <p>
-            Copier, couper et coller fonctionnent sur des groupes entiers. Le collage se fait
-            <b>sur la page affichée, à l'endroit du pointeur</b>, et le groupe collé reste
+            Copier, couper et coller fonctionnent sur des groupes entiers (traits, formes, textes).
+            Le collage se fait <b>sur la page affichée, à l'endroit du pointeur</b>, et le groupe collé reste
             sélectionné pour être replacé aussitôt.
+          </p>
+          <p>
+            Coller du <b>texte brut</b> depuis Word, Pages ou le navigateur crée un bloc de texte
+            à l’emplacement du pointeur. Coller une image l’insère directement sur la planche.
           </p>
           <div class="tags"><span class="tag k">Ctrl+C</span><span class="tag k">Ctrl+X</span><span class="tag k">Ctrl+V</span><span class="tag k">Ctrl+D</span></div>
         </div>
@@ -987,8 +1018,9 @@
           <h3><span class="ico"><svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V7z"/><path d="M14 2v5h6M12 18v-6M9 15l3-3 3 3"/></svg></span>Importer</h3>
           <p>
             Depuis l'accueil, la carte <b>Importer un PDF</b> ouvre le sujet tout de suite.
-            Il arrive à sa <b>taille physique exacte</b> (une page A4 fait
-            210 × 297 mm), une page à la fois, et le document prend le nom du PDF.
+            Sur une planche déjà ouverte, <b>Insertion → PDF…</b> ajoute les pages au document.
+            Le PDF arrive à sa <b>taille physique exacte</b> (une page A4 fait
+            210 × 297 mm), une page à la fois, et le document prend le nom du fichier.
           </p>
           <ul>
             <li>Les polices et caractères spéciaux sont préservés</li>
@@ -1120,10 +1152,13 @@
           <tr><td><b>Surligneur</b></td><td>Barre d'outils, icône surligneur</td><td>4 pastels · 4 / 8 / 14 mm · bande droite</td></tr>
           <tr><td><b>Taille de gomme</b></td><td>Barre d'outils, quand la gomme est active</td><td>0,75 / 1,5 / 4 / 8 / 16 mm</td></tr>
           <tr><td><b>Transparence de l'équerre</b></td><td>Barre d'outils, quand l'équerre est posée</td><td>15 à 100 %, pas de 5 % · Discrète / Moyenne / Pleine</td></tr>
-          <tr><td><b>Forme, trait et remplissage</b></td><td>Barre d'outils, icône formes</td><td>6 figures · plein ou pointillés · intérieur vide ou coloré</td></tr>
+          <tr><td><b>Forme, trait et remplissage</b></td><td>Barre d'outils, icône formes</td><td>9 figures · plein ou pointillés · intérieur vide ou coloré</td></tr>
           <tr><td><b>Format de la planche</b></td><td>Navigateur de pages</td><td>Feuille A4 / Page infinie</td></tr>
           <tr><td><b>Fond de planche</b></td><td>Navigateur de pages</td><td>6 couleurs · uni / quadrillage / lignée</td></tr>
-          <tr><td><b>Zoom, Largeur, Hauteur</b></td><td>Barre du haut, à côté d'Enregistrer</td><td>− / pourcentage / + · ajuster la page en largeur ou en hauteur</td></tr>
+          <tr><td><b>Zoom, Largeur, Hauteur</b></td><td>Barre du haut, groupe central</td><td>− / pourcentage / + · ajuster la page en largeur ou en hauteur</td></tr>
+          <tr><td><b>Corrigé</b></td><td>Barre du haut, groupe vert</td><td>Mode · Révéler (rectangle) · Masquer</td></tr>
+          <tr><td><b>Outils de classe</b></td><td>Barre du haut, menu Outils</td><td>Horloge · Timer · Chrono · Calculatrice · Dés · GeoGebra · Rideau · Présenter · Encre magique</td></tr>
+          <tr><td><b>PDF et Image</b></td><td>Barre du haut, menu Insertion</td><td>PDF… · Image…</td></tr>
           <tr><td><b>Position du navigateur de pages</b></td><td>Poignée de déplacement</td><td>N'importe où à l'écran · double-clic pour réinitialiser</td></tr>
         </tbody>
       </table>

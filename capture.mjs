@@ -8,7 +8,7 @@
 //
 // Needs a static server on PORT serving frontend/dist (the script starts one).
 
-import { spawn } from "node:child_process";
+import { spawn, execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -79,9 +79,6 @@ const waitFor = async (cdp, selector, timeout = 15000) => {
   }
 };
 
-// Real input, not synthetic DOM events: the board calls setPointerCapture on
-// pointerdown, and that throws for a pointer id the browser never saw — the
-// stroke would never start.
 const mouse = (cdp, type, x, y, buttons) =>
   cdp.send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons, clickCount: 1 });
 
@@ -100,7 +97,6 @@ const click = async (cdp, selector) => {
   await sleep(260);
 };
 
-// Writes on the board canvas: press, a run of moves with the button held, release.
 const draw = async (cdp, points) => {
   const origin = await cdp.eval(`
     const r = document.querySelector('[data-testid="whiteboard-canvas"]').getBoundingClientRect();
@@ -115,14 +111,11 @@ const draw = async (cdp, points) => {
   await sleep(140);
 };
 
-// Empties the sheet. Generous: an extra undo on an empty board costs nothing.
 const undoAll = async (cdp) => {
   for (let i = 0; i < 30; i++) await click(cdp, '[data-testid="btn-undo"]').catch(() => {});
   await sleep(300);
 };
 
-// A freehand-looking polyline between two points, so strokes do not look
-// machine-straight in the pictures.
 const wobble = (x1, y1, x2, y2, amp = 1.6, steps = 26) => {
   const pts = [];
   for (let i = 0; i <= steps; i++) {
@@ -135,9 +128,6 @@ const wobble = (x1, y1, x2, y2, amp = 1.6, steps = 26) => {
   return pts;
 };
 
-// padBottom is given its own value for the popovers that float just above the
-// toolbar: a symmetric margin there catches the top of the button underneath
-// and leaves a sliced circle at the bottom of the picture.
 const shot = async (cdp, name, selector, pad = 0, padBottom = pad) => {
   const box = await cdp.eval(`
     const el = document.querySelector(${JSON.stringify(selector)});
@@ -161,13 +151,11 @@ const shot = async (cdp, name, selector, pad = 0, padBottom = pad) => {
   console.log(`  ✓ ${name}.png`);
 };
 
-// Crops a region of the board itself, in canvas coordinates.
 const shotArea = async (cdp, name, x, y, w, h) => {
   const origin = await cdp.eval(`
     const r = document.querySelector('[data-testid="whiteboard-canvas"]').getBoundingClientRect();
     return { x: r.x, y: r.y, w: r.width, h: r.height };
   `);
-  // kept inside the canvas: a clip that overflows captures the chrome around it
   const cx = Math.max(0, Math.min(x, origin.w));
   const cy = Math.max(0, Math.min(y, origin.h));
   const res = await cdp.send("Page.captureScreenshot", {
@@ -185,10 +173,8 @@ const shotArea = async (cdp, name, x, y, w, h) => {
   console.log(`  ✓ ${name}.png`);
 };
 
-// Where the sheet sits inside the canvas, found by reading the pixels: the
-// sheet is pure #FFFFFF while the workspace around it is #FAFAFA, so only an
-// exact match separates the two. Drawing outside the sheet is pointless — the
-// renderer clips annotations to it.
+// Sheet = solid white page. Desk is also white but dotted (#E2E8F0), so we
+// look for the longest continuous pure-white run on the mid row / mid column.
 const sheetRect = async (cdp) => {
   const r = await cdp.eval(`
     const c = document.querySelector('[data-testid="whiteboard-canvas"]');
@@ -196,23 +182,48 @@ const sheetRect = async (cdp) => {
     const box = c.getBoundingClientRect();
     const kx = c.width / box.width;
     const ky = c.height / box.height;
-    const white = (d, i) => d[i] === 255 && d[i + 1] === 255 && d[i + 2] === 255;
+    const pure = (d, i) => d[i] === 255 && d[i + 1] === 255 && d[i + 2] === 255;
+
+    const longestRun = (len, at) => {
+      let best = { a: 0, b: 0 };
+      let a = -1;
+      for (let i = 0; i <= len; i++) {
+        const ok = i < len && at(i);
+        if (ok && a < 0) a = i;
+        if ((!ok || i === len) && a >= 0) {
+          if (i - a > best.b - best.a) best = { a, b: i };
+          a = -1;
+        }
+      }
+      return best;
+    };
 
     const row = Math.round(c.height / 2);
     const h = ctx.getImageData(0, row, c.width, 1).data;
-    let x1 = -1, x2 = -1;
-    for (let x = 0; x < c.width; x++) if (white(h, x * 4)) { if (x1 < 0) x1 = x; x2 = x; }
+    const xr = longestRun(c.width, (x) => pure(h, x * 4));
+    if (xr.b - xr.a < c.width * 0.2) return null;
 
-    const col = Math.round((x1 + x2) / 2);
+    const col = Math.round((xr.a + xr.b) / 2);
     const v = ctx.getImageData(col, 0, 1, c.height).data;
-    let y1 = -1, y2 = -1;
-    for (let y = 0; y < c.height; y++) if (white(v, y * 4)) { if (y1 < 0) y1 = y; y2 = y; }
+    const yr = longestRun(c.height, (y) => pure(v, y * 4));
+    if (yr.b - yr.a < c.height * 0.2) return null;
 
-    if (x1 < 0 || y1 < 0) return null;
-    return { x: x1 / kx, y: y1 / ky, w: (x2 - x1) / kx, h: (y2 - y1) / ky };
+    return {
+      x: xr.a / kx,
+      y: yr.a / ky,
+      w: (xr.b - xr.a) / kx,
+      h: (yr.b - yr.a) / ky,
+    };
   `);
   if (!r) throw new Error("sheet not found on the canvas");
   return r;
+};
+
+const openToolsThen = async (cdp, menuTestId) => {
+  await click(cdp, '[data-testid="btn-tools-menu"]');
+  await waitFor(cdp, `[data-testid="${menuTestId}"]`);
+  await click(cdp, `[data-testid="${menuTestId}"]`);
+  await sleep(500);
 };
 
 // ---- run -------------------------------------------------------------------
@@ -243,7 +254,6 @@ const stop = () => {
 process.on("exit", stop);
 
 try {
-  // the debugging endpoint needs a moment
   let targets = null;
   for (let i = 0; i < 60 && !targets; i++) {
     await sleep(250);
@@ -262,8 +272,6 @@ try {
 
   const base = `http://127.0.0.1:${PORT}/`;
 
-  // Force the offline store: there is no FastAPI here, and a 404 on /api would
-  // not trip the automatic fallback.
   await cdp.send("Page.navigate", { url: base });
   await sleep(1200);
   await cdp.eval(`localStorage.setItem("geoboard.offline", "1"); return true;`);
@@ -274,7 +282,6 @@ try {
   console.log("accueil");
   await shot(cdp, "home", '[data-testid="home-screen"]');
 
-  // open the settings panel on the home screen
   await click(cdp, '[data-testid="btn-settings"]');
   await waitFor(cdp, '[data-testid="settings-panel"]');
   await shot(cdp, "settings", '[data-testid="settings-panel"]', 10);
@@ -289,12 +296,12 @@ try {
   await waitFor(cdp, '[data-testid="whiteboard-canvas"]');
   await sleep(1500);
 
-  console.log("barre d'outils");
-  await shot(cdp, "toolbar", '[data-testid="floating-toolbar"] > div > div', 8);
+  console.log("barre supérieure");
+  await shot(cdp, "topbar", "header", 0);
 
-  // A board can open fitted to the width, which puts most of the A4 below the
-  // fold — the instruments, centred on the page, would be off screen. Fitting
-  // the height makes the whole sheet visible, so every shot is reproducible.
+  console.log("barre d'outils");
+  await shot(cdp, "toolbar", '[data-testid="floating-toolbar"] > div', 8);
+
   await click(cdp, '[data-testid="page-indicator"]');
   await waitFor(cdp, '[data-testid="page-nav-panel"]');
   await click(cdp, '[data-testid="pager-fit-height"]');
@@ -303,8 +310,6 @@ try {
 
   const sheet = await sheetRect(cdp);
   console.log(`  feuille: ${Math.round(sheet.w)} x ${Math.round(sheet.h)} px`);
-  // everything below is expressed as a fraction of the sheet, so the script
-  // keeps working whatever the window size or the fit the board opened with
   const at = (fx, fy) => [sheet.x + sheet.w * fx, sheet.y + sheet.h * fy];
   const area = (fx, fy, fw, fh) => [
     sheet.x + sheet.w * fx,
@@ -318,7 +323,47 @@ try {
     return wobble(x1, y1, x2, y2, amp);
   };
 
-  // ---- pen: the four colours -----------------------------------------------
+  console.log("menu Insertion + Outils + Corrigé");
+  const shotMenu = async (name, trigger, below = 260, width = 300) => {
+    const box = await cdp.eval(`
+      const el = document.querySelector(${JSON.stringify(trigger)});
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, w: r.width, h: r.height };
+    `);
+    if (!box) throw new Error(`menu trigger missing: ${trigger}`);
+    const clipW = Math.max(width, box.w + 24);
+    const res = await cdp.send("Page.captureScreenshot", {
+      format: "png",
+      captureBeyondViewport: true,
+      clip: {
+        x: Math.max(0, box.x + box.w / 2 - clipW / 2),
+        y: Math.max(0, box.y - 6),
+        width: clipW,
+        height: box.h + below,
+        scale: 2,
+      },
+    });
+    writeFileSync(resolve(OUT, `${name}.png`), Buffer.from(res.data, "base64"));
+    console.log(`  ✓ ${name}.png`);
+  };
+
+  await click(cdp, '[data-testid="btn-insert-menu"]');
+  await waitFor(cdp, '[data-testid="pdf-file-input"]');
+  await sleep(200);
+  await shotMenu("insert-menu", '[data-testid="btn-insert-menu"]', 140, 260);
+  await cdp.eval(`document.body.click(); return true;`);
+  await sleep(200);
+
+  await click(cdp, '[data-testid="btn-tools-menu"]');
+  await waitFor(cdp, '[data-testid="menu-clock"]');
+  await sleep(200);
+  await shotMenu("tools-menu", '[data-testid="btn-tools-menu"]', 420, 280);
+  await cdp.eval(`document.body.click(); return true;`);
+  await sleep(200);
+
+  // Corrigé strip is derived from topbar.png at the end (stable crop).
+
   console.log("crayons");
   for (let i = 0; i < 4; i++) {
     await click(cdp, `[data-testid="tool-pen-${i}"]`);
@@ -333,19 +378,16 @@ try {
   await cdp.eval(`document.body.click(); return true;`);
   await sleep(250);
 
-  // ---- highlighter ---------------------------------------------------------
   console.log("surligneur");
   await click(cdp, '[data-testid="tool-highlighter"]');
   await waitFor(cdp, '[data-testid="highlighter-popover"]');
   await shot(cdp, "highlighter-panel", '[data-testid="highlighter-popover"]', 10, -5);
   await cdp.eval(`document.body.click(); return true;`);
   await sleep(250);
-  // laid across two of the pen lines, to show the writing stays readable
   await draw(cdp, line(0.1, 0.13, 0.86, 0.13, 0.5));
   await sleep(250);
   await shotArea(cdp, "highlighter", ...area(0.06, 0.09, 0.88, 0.12));
 
-  // ---- shapes --------------------------------------------------------------
   console.log("formes");
   await click(cdp, '[data-testid="tool-shape"]');
   await waitFor(cdp, '[data-testid="shape-popover"]');
@@ -368,30 +410,54 @@ try {
   await sleep(250);
   await shotArea(cdp, "shapes", ...area(0.04, 0.38, 0.92, 0.29));
 
-  // ---- maths ---------------------------------------------------------------
+  const placeOnSheet = async (fx, fy) => {
+    const origin = await cdp.eval(`
+      const r = document.querySelector('[data-testid="whiteboard-canvas"]').getBoundingClientRect();
+      return { x: r.x, y: r.y };
+    `);
+    const [lx, ly] = at(fx, fy);
+    const x = origin.x + lx;
+    const y = origin.y + ly;
+    await mouse(cdp, "mouseMoved", x, y, 0);
+    await mouse(cdp, "mousePressed", x, y, 1);
+    await mouse(cdp, "mouseReleased", x, y, 0);
+    await sleep(450);
+  };
+
   console.log("écriture mathématique");
   await click(cdp, '[data-testid="tool-math"]');
-  await waitFor(cdp, '[data-testid="math-composer"]');
-  // typed rather than inserted from the palette, so the live preview is filled
-  await click(cdp, '[data-testid="text-composer-input"]');
-  await cdp.send("Input.insertText", { text: "\\frac{3}{4} + \\sqrt{2} = \\widehat{ABC}" });
-  await sleep(300);
-  // and one palette family unfolded, to show how the symbols are organised
+  await sleep(200);
+  await placeOnSheet(0.28, 0.22);
+  await waitFor(cdp, '[data-testid="text-format-bar"]');
+  await click(cdp, '[data-testid="fmt-kind-math"]').catch(() => {});
+  await sleep(200);
   await click(cdp, '[data-testid="math-group-geometrie"]');
   await waitFor(cdp, '[data-testid="math-group-panel-geometrie"]');
-  await sleep(400);
-  await shot(cdp, "math", '[data-testid="math-composer"]', 10);
-  await click(cdp, '[data-testid="text-composer-cancel"]');
+  await sleep(350);
+  await shot(cdp, "math", '[data-testid="text-format-bar"]', 8, 12);
+  await click(cdp, '[data-testid="fmt-close"]').catch(() => {});
   await sleep(300);
 
-  // ---- set square ----------------------------------------------------------
+  console.log("texte");
+  await click(cdp, '[data-testid="tool-text"]');
+  await sleep(200);
+  await placeOnSheet(0.2, 0.3);
+  await waitFor(cdp, '[data-testid="text-format-bar"]', 8000);
+  await shot(cdp, "text-bar", '[data-testid="text-format-bar"]', 6);
+  await click(cdp, '[data-testid="fmt-close"]').catch(() => {});
+  await sleep(300);
+
   console.log("équerre");
+  // Ensure correction mode is off so the overview matches a normal class view.
+  await cdp.eval(`
+    const btn = document.querySelector('[data-testid="btn-correction-mode"]');
+    if (btn && btn.getAttribute("aria-pressed") === "true") btn.click();
+    return true;
+  `);
+  await sleep(200);
   await click(cdp, '[data-testid="tool-set-square"]');
   await sleep(800);
-  // the whole window, instrument on the sheet: the picture for the top of the site
   await shot(cdp, "overview", "body");
-  // then the sheet is emptied, so the close-up shows the instrument alone and
-  // not the strokes and figures left over from the previous sections
   await undoAll(cdp);
   await shotArea(cdp, "set-square", ...area(-0.06, 0.36, 1.12, 0.33));
   await click(cdp, '[data-testid="btn-sq-opacity"]');
@@ -399,10 +465,9 @@ try {
   await shot(cdp, "set-square-opacity", '[data-testid="sq-opacity-popover"]', 10, -5);
   await cdp.eval(`document.body.click(); return true;`);
   await sleep(250);
-  await click(cdp, '[data-testid="tool-set-square"]'); // put it away
+  await click(cdp, '[data-testid="tool-set-square"]');
   await sleep(400);
 
-  // ---- compass -------------------------------------------------------------
   console.log("compas");
   await click(cdp, '[data-testid="tool-compass"]');
   await sleep(900);
@@ -410,33 +475,39 @@ try {
   await click(cdp, '[data-testid="tool-compass"]');
   await sleep(300);
 
-  // ---- clock + calculator --------------------------------------------------
   console.log("horloge et calculatrice");
-  await click(cdp, '[data-testid="tool-clock"]');
-  await sleep(700);
-  await shot(cdp, "clock", '[data-testid="clock-widget"]', 8).catch(async () => {
-    await shot(cdp, "clock", '[data-testid="clock-analog"]', 40);
-  });
-  await click(cdp, '[data-testid="tool-clock"]');
+  await openToolsThen(cdp, "menu-clock");
+  await waitFor(cdp, '[data-testid="clock-widget"]');
+  await shot(cdp, "clock", '[data-testid="clock-widget"]', 8);
+  await openToolsThen(cdp, "menu-clock");
   await sleep(300);
 
-  await click(cdp, '[data-testid="tool-calc"]');
-  await sleep(600);
+  await openToolsThen(cdp, "menu-calc");
+  await waitFor(cdp, '[data-testid="calculator-widget"]');
   for (const k of ["calc-frac", "calc-3", "calc-right", "calc-4", "calc-right", "calc-add", "calc-sqrt", "calc-2", "calc-eq"]) {
-    await click(cdp, `[data-testid="${k}"]`);
+    await click(cdp, `[data-testid="${k}"]`).catch(() => {});
   }
   await sleep(400);
-  await shot(cdp, "calculator", '[data-testid="calculator-widget"]', 8).catch(async () => {
-    await shot(cdp, "calculator", '[data-testid="calc-eq"]', 260);
-  });
-  await click(cdp, '[data-testid="tool-calc"]');
+  await shot(cdp, "calculator", '[data-testid="calculator-widget"]', 8);
+  await openToolsThen(cdp, "menu-calc");
   await sleep(300);
 
-  // ---- page navigator ------------------------------------------------------
   console.log("navigateur de pages");
   await click(cdp, '[data-testid="page-indicator"]');
   await waitFor(cdp, '[data-testid="page-nav-panel"]');
   await shot(cdp, "pager", '[data-testid="page-nav-panel"]', 10);
+
+  // Crop Corrigé + Outils from the clean topbar capture.
+  execFileSync("python3", [
+    "-c",
+    `
+from PIL import Image
+im = Image.open(${JSON.stringify(resolve(OUT, "topbar.png"))})
+w, h = im.size
+im.crop((int(w * 0.48), 0, int(w * 0.72), h)).save(${JSON.stringify(resolve(OUT, "correction.png"))})
+print("  ✓ correction.png (crop topbar)")
+`,
+  ]);
 
   console.log("\nterminé → site/img/");
 } catch (err) {
